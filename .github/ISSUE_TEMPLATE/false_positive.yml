@@ -1,0 +1,52 @@
+name: False positive
+description: mcpie flagged something that is fine
+title: '[false positive] MS-xxx: '
+labels: ['false positive', 'bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        False positives are bugs and we want them. A scanner everybody mutes has
+        scanned nothing.
+
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID
+      placeholder: MS-004
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: The code or config that tripped it
+      description: A reduced snippet is ideal. A link to the repo is fine.
+      render: javascript
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: mcpie output
+      description: Please run with `--verbose`.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this is safe
+      description: What makes this pattern legitimate here?
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: mcpie version
+      placeholder: 'npx @arclat-ai/mcpie --version'
+    validations:
+      required: true

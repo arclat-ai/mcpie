@@ -1,0 +1,8 @@
+{
+  "name": "notes-mcp-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A well-behaved MCP server fixture. mcpie should find nothing here.",
+  "type": "module",
+  "main": "src/server.js"
+}

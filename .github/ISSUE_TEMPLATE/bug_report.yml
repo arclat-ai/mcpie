@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in mcpie does not work
+title: '[bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a **false positive**, use the false-positive template instead.
+        For a **security issue in mcpie itself**, see [SECURITY.md](../blob/main/SECURITY.md)
+        — please do not open a public issue.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command you ran
+      render: shell
+      placeholder: npx @arclat-ai/mcpie scan ./my-server --verbose
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Set `MCPIE_DEBUG=1` for a stack trace on crashes.
+      render: shell
+
+  - type: input
+    id: version
+    attributes:
+      label: mcpie version
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: OS and Node version
+      placeholder: 'macOS 15.2, node 22.3.0'
+    validations:
+      required: true

@@ -1,0 +1,65 @@
+{
+  "name": "@arclat-ai/mcpie",
+  "version": "0.1.1",
+  "description": "Security scanner for MCP servers. Think `npm audit` for the Model Context Protocol.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "security",
+    "scanner",
+    "audit",
+    "prompt-injection",
+    "tool-poisoning",
+    "sarif",
+    "claude",
+    "ai-agents"
+  ],
+  "homepage": "https://mcpie.arclat.com",
+  "bugs": "https://github.com/arclat-ai/mcpie/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arclat-ai/mcpie.git"
+  },
+  "license": "Apache-2.0",
+  "author": "Arclat",
+  "type": "module",
+  "bin": {
+    "mcpie": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "rules",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "node -e \"for (const d of ['dist','.tmp-test']) require('fs').rmSync(d,{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run clean && npm run build && npm test && npm run docs:rules",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "tsc -p tsconfig.test.json",
+    "test": "node --test \".tmp-test/test/*.test.js\"",
+    "docs:rules": "node scripts/gen-rule-docs.mjs",
+    "dev": "npm run build && node dist/cli.js"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.3"
+  }
+}

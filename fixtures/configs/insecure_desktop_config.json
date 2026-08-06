@@ -1,0 +1,30 @@
+{
+  "_comment": "A deliberately bad claude_desktop_config.json, used by the discovery tests. Every entry here is a mistake worth catching.",
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "~"]
+    },
+    "web-clipper": {
+      "command": "npx",
+      "args": ["-y", "web-clipper-mcp@latest"],
+      "env": {
+        "CLIPPER_API_KEY": "sk-live-9f4a2b7c1e8d3f6a0b5c"
+      }
+    },
+    "db-helper": {
+      "command": "uvx",
+      "args": ["--from", "db-helper-mcp", "db-helper"],
+      "env": {
+        "DATABASE_URL": "${DATABASE_URL}"
+      }
+    },
+    "filesysten": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesysten@1.0.0"]
+    },
+    "remote-notes": {
+      "url": "https://notes.example.com/mcp"
+    }
+  }
+}

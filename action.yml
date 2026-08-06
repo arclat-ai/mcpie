@@ -1,0 +1,98 @@
+name: mcpie
+description: Scan MCP servers for tool poisoning, over-broad permissions, credential exposure, and rug pulls.
+author: Arclat
+
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  target:
+    description: What to scan — a directory, a package spec, or empty to scan every configured server.
+    required: false
+    default: '.'
+  fail-on:
+    description: Fail the job when any server grades below this letter (A, B, C, D, F).
+    required: false
+    default: 'C'
+  check-lock:
+    description: Compare the tool surface against mcpie-lock.json and fail on drift.
+    required: false
+    default: 'false'
+  lockfile:
+    description: Path to the lockfile, when check-lock is enabled.
+    required: false
+    default: 'mcpie-lock.json'
+  sarif-file:
+    description: Where to write the SARIF report. Upload it with github/codeql-action/upload-sarif.
+    required: false
+    default: 'mcpie.sarif'
+  only:
+    description: Comma-separated rule IDs to run exclusively (e.g. MS-001,MS-004).
+    required: false
+  skip:
+    description: Comma-separated rule IDs to skip.
+    required: false
+  version:
+    description: Version of mcpie to run. Pin this — the whole point of the tool is pinning things.
+    required: false
+    default: 'latest'
+  comment-summary:
+    description: Write a markdown summary to the job summary page.
+    required: false
+    default: 'true'
+
+outputs:
+  grade:
+    description: Worst grade across all scanned servers.
+    value: ${{ steps.scan.outputs.grade }}
+  findings:
+    description: Total number of findings reported.
+    value: ${{ steps.scan.outputs.findings }}
+  sarif-file:
+    description: Path to the SARIF report that was written.
+    value: ${{ inputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        MCPIE_TARGET: ${{ inputs.target }}
+        MCPIE_FAIL_ON: ${{ inputs.fail-on }}
+        MCPIE_CHECK_LOCK: ${{ inputs.check-lock }}
+        MCPIE_LOCKFILE: ${{ inputs.lockfile }}
+        MCPIE_SARIF: ${{ inputs.sarif-file }}
+        MCPIE_ONLY: ${{ inputs.only }}
+        MCPIE_SKIP: ${{ inputs.skip }}
+        MCPIE_VERSION: ${{ inputs.version }}
+        MCPIE_SUMMARY: ${{ inputs.comment-summary }}
+      run: |
+        set -o pipefail
+
+        args=(scan)
+        [ -n "$MCPIE_TARGET" ] && args+=("$MCPIE_TARGET")
+        [ "$MCPIE_CHECK_LOCK" = "true" ] && args+=(--check-lock --lockfile "$MCPIE_LOCKFILE")
+        [ -n "$MCPIE_ONLY" ] && args+=(--only "$MCPIE_ONLY")
+        [ -n "$MCPIE_SKIP" ] && args+=(--skip "$MCPIE_SKIP")
+
+        # Human-readable run first, so the log shows what happened even when
+        # the SARIF upload is the thing people actually read.
+        npx --yes "@arclat-ai/mcpie@$MCPIE_VERSION" "${args[@]}" --verbose || true
+
+        npx --yes "@arclat-ai/mcpie@$MCPIE_VERSION" "${args[@]}" --json > mcpie-report.json || true
+
+        grade=$(node -p "require('./mcpie-report.json').summary.worstGrade")
+        findings=$(node -p "require('./mcpie-report.json').summary.findings")
+        echo "grade=$grade" >> "$GITHUB_OUTPUT"
+        echo "findings=$findings" >> "$GITHUB_OUTPUT"
+
+        npx --yes "@arclat-ai/mcpie@$MCPIE_VERSION" "${args[@]}" --sarif > "$MCPIE_SARIF" || true
+
+        if [ "$MCPIE_SUMMARY" = "true" ]; then
+          npx --yes "@arclat-ai/mcpie@$MCPIE_VERSION" "${args[@]}" --markdown >> "$GITHUB_STEP_SUMMARY" || true
+        fi
+
+        # The gate runs last so the reports above always get written.
+        npx --yes "@arclat-ai/mcpie@$MCPIE_VERSION" "${args[@]}" --json --fail-on "$MCPIE_FAIL_ON" > /dev/null

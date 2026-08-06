@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.tmp-test/
+*.tsbuildinfo
+.DS_Store
+*.log
+
+# scanner output
+mcpie-report.json
+mcpie-report.sarif
+!fixtures/**/mcpie-report.json
+
+temp/

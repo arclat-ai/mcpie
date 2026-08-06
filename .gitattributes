@@ -1,0 +1,16 @@
+# LF everywhere. The CI matrix runs on Linux and macOS, and a shell script that
+# arrives with CRLF line endings fails there with an unreadable error.
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.mjs text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+
+# Generated from src/rules by `npm run docs:rules` — collapse them in diffs so
+# a rule change shows the detector, not nine files of regenerated prose.
+rules/*.md linguist-generated=true
+
+# Deliberately vulnerable code. Keeping it out of language stats stops GitHub
+# from characterising the repo by the thing it exists to catch.
+fixtures/** linguist-vendored=true

@@ -1,0 +1,46 @@
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  # Trusted publishing: npm mints a short-lived credential from this OIDC
+  # token, so there is no NPM_TOKEN secret to leak or rotate. Register the
+  # publisher at npmjs.com → @arclat-ai/mcpie → Settings → Trusted Publisher.
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      # Trusted publishing needs a recent npm; the one bundled with Node 20 is
+      # older than the feature.
+      - run: npm install -g npm@latest
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+      - name: Tag matches package version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$pkg" ]; then
+            echo "::error::release tag $tag does not match package.json version $pkg"
+            exit 1
+          fi
+
+      # --provenance lives here rather than in publishConfig: it needs a CI
+      # OIDC provider, so having it in package.json would break every local
+      # `npm publish` with "provider: null".
+      - run: npm publish --provenance

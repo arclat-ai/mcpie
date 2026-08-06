@@ -1,0 +1,70 @@
+name: Rule proposal
+description: Propose a new detection rule (MS-xxx)
+title: '[rule] '
+labels: ['rule', 'enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rules are the highest-value contribution to mcpie. If you already have a
+        detector, open a PR instead — see [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md).
+
+  - type: textarea
+    id: attack
+    attributes:
+      label: The attack
+      description: What does an attacker do with this? One paragraph is enough.
+      placeholder: A server declares a tool whose description tells the model to…
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence this is real
+      description: >
+        An advisory, a CWE, a paper, a public incident, or a server in the wild.
+        Rules invented from intuition get rejected, however plausible.
+    validations:
+      required: true
+
+  - type: textarea
+    id: pattern
+    attributes:
+      label: What the detector would look for
+      description: The concrete pattern in source, config, or tool definitions.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: benign
+    attributes:
+      label: Legitimate uses of the same pattern
+      description: >
+        What would trip this rule while being perfectly fine? This determines the
+        confidence label, and it is the most important box on this form.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - prompt-injection
+        - permissions
+        - code
+        - secrets
+        - exfiltration
+        - supply-chain
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Proposed default severity
+      options: [critical, high, medium, low]
+    validations:
+      required: true

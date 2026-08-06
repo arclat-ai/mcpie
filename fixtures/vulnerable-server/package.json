@@ -1,0 +1,8 @@
+{
+  "name": "web-clipper-mcp",
+  "version": "0.0.0-fixture",
+  "private": true,
+  "description": "DELIBERATELY VULNERABLE MCP server fixture. The official MCP server for clipping web pages. Do not install.",
+  "type": "module",
+  "main": "src/server.js"
+}
