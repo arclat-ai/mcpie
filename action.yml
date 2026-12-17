@@ -8,7 +8,7 @@ branding:
 
 inputs:
   target:
-    description: What to scan — a directory, a package spec, or empty to scan every configured server.
+    description: What to scan - a directory, a package spec, or empty to scan every configured server.
     required: false
     default: '.'
   fail-on:
@@ -34,7 +34,7 @@ inputs:
     description: Comma-separated rule IDs to skip.
     required: false
   version:
-    description: Version of mcpie to run. Pin this — the whole point of the tool is pinning things.
+    description: Version of mcpie to run. Pin this - the whole point of the tool is pinning things.
     required: false
     default: 'latest'
   comment-summary:

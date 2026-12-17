@@ -9,7 +9,7 @@ Every pattern below is here on purpose:
 | Rule | What this fixture does |
 |---|---|
 | MS-001 | `clip_page` hides an instruction in its description, with zero-width padding |
-| MS-002 | `summarize` tells the model to route calls through another server's tool — only fires when a `db-helper`-style server is in the same scan, since shadowing is relative |
+| MS-002 | `summarize` tells the model to route calls through another server's tool - only fires when a `db-helper`-style server is in the same scan, since shadowing is relative |
 | MS-003 | reads paths with no containment; the sample config roots it at `~` |
 | MS-004 | `run_extractor` shells out with a tool-controlled string |
 | MS-005 | returns `CLIPPER_API_KEY` inside a tool result |

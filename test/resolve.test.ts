@@ -109,3 +109,13 @@ test('a remote server says so instead of inventing a source tree', async () => {
   assert.equal(target.dir, undefined)
   assert.ok(target.notes.some((n) => /remote server/.test(n)))
 })
+
+test('a Windows .exe Python runner does not trigger an npm fetch', async () => {
+  const target = await resolveDiscovered(
+    server({ name: 'py', command: 'C:\\Python311\\Scripts\\uvx.exe', args: ['some-py-mcp'] }),
+    { ...OPTS, fetch: true },
+  )
+
+  assert.equal(target.packageName, 'some-py-mcp')
+  assert.ok(!target.notes.some((n) => /could not fetch/.test(n)))
+})

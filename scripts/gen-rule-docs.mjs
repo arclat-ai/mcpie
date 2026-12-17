@@ -19,7 +19,7 @@ const outDir = path.join(root, 'rules')
 const compiled = pathToFileURL(path.join(root, 'dist', 'rules', 'index.js')).href
 const { rules } = await import(compiled).catch((err) => {
   console.error(`error: could not load compiled rules (${err.message}).`)
-  console.error('       run `npm run build` first — the generator reads dist/.')
+  console.error('       run `npm run build` first - the generator reads dist/.')
   process.exit(1)
 })
 
@@ -40,7 +40,7 @@ for (const rule of rules) {
   const body = [
     BANNER,
     '',
-    `# ${rule.id} — ${rule.title}`,
+    `# ${rule.id} - ${rule.title}`,
     '',
     `| | |`,
     `|---|---|`,
@@ -121,7 +121,7 @@ const index = [
   '| low | 2 | | | |',
   '',
   'Grades: **A** ≥ 90, **B** ≥ 75, **C** ≥ 60, **D** ≥ 40, **F** below 40.',
-  'A high-confidence critical finding is an **F** regardless of the arithmetic —',
+  'A high-confidence critical finding is an **F** regardless of the arithmetic -',
   'averaging away a command-injection finding would be dishonest.',
   '',
   'The whole formula is [`src/score.ts`](../src/score.ts), and it is short on purpose.',
@@ -129,7 +129,7 @@ const index = [
   '## Writing a rule',
   '',
   'A rule is a metadata block plus a `detect()` function. See',
-  '[CONTRIBUTING.md](../CONTRIBUTING.md) — a rule PR with a fixture proving it fires',
+  '[CONTRIBUTING.md](../CONTRIBUTING.md) - a rule PR with a fixture proving it fires',
   '(and one proving it stays quiet) is the fastest path to a merge.',
   '',
 ].join('\n')

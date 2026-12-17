@@ -1,6 +1,6 @@
 /**
  * A 40-line stand-in for chalk. mcpie ships with zero runtime dependencies so
- * that `npx @arclat-ai/mcpie` installs one package and nothing else — a security tool that
+ * that `npx @arclat-ai/mcpie` installs one package and nothing else - a security tool that
  * drags in a dependency tree is arguing against itself.
  */
 
@@ -41,7 +41,7 @@ export const c = {
 
 const ANSI_RE = new RegExp(`${ESC}\\[[0-9;]*m`, 'g')
 
-/** Visible width, ignoring ANSI escapes — needed to pad table columns. */
+/** Visible width, ignoring ANSI escapes - needed to pad table columns. */
 export function width(s: string): number {
   return s.replace(ANSI_RE, '').length
 }

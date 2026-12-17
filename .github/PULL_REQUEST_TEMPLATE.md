@@ -1,4 +1,4 @@
-<!-- Thanks for contributing. Keep this short — the checklist matters more than prose. -->
+<!-- Thanks for contributing. Keep this short - the checklist matters more than prose. -->
 
 ## What this changes
 
@@ -15,7 +15,7 @@
 - [ ] There is a test proving it **fires**
 - [ ] There is a test proving it **stays quiet** on the legitimate version of the pattern
 - [ ] The clean fixture (`fixtures/clean-server`) still scans clean
-- [ ] Confidence is labelled honestly — `low` if the pattern has ordinary uses
+- [ ] Confidence is labelled honestly - `low` if the pattern has ordinary uses
 - [ ] Every finding carries an actionable `remediation`
 - [ ] `npm run docs:rules` was run and `/rules` is committed
 

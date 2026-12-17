@@ -9,7 +9,7 @@
 export type Severity = 'critical' | 'high' | 'medium' | 'low'
 
 /**
- * How much we trust the detection itself — deliberately separate from severity.
+ * How much we trust the detection itself - deliberately separate from severity.
  * A high-severity pattern found with low confidence is a lead, not a verdict.
  */
 export type Confidence = 'high' | 'medium' | 'low'
@@ -28,7 +28,7 @@ export type Grade = 'A' | 'B' | 'C' | 'D' | 'F'
 export interface FindingLocation {
   /** Absolute path to the file the evidence came from, when it came from a file. */
   file?: string
-  /** Path relative to the scan target root — what we print. */
+  /** Path relative to the scan target root - what we print. */
   relFile?: string
   /** 1-indexed line number. */
   line?: number
@@ -51,7 +51,7 @@ export interface Finding {
   remediation: string
 }
 
-/** A tool as advertised by a server — the primary prompt-injection surface. */
+/** A tool as advertised by a server - the primary prompt-injection surface. */
 export interface ToolDef {
   name: string
   description?: string
@@ -90,7 +90,7 @@ export type TargetSource = 'config' | 'path' | 'package'
 export interface ScanTarget {
   /** Stable identifier used in reports and the lockfile. */
   id: string
-  /** Display name — the config key, package name, or directory name. */
+  /** Display name - the config key, package name, or directory name. */
   name: string
   source: TargetSource
   /** Config file this server was discovered in, if any. */
@@ -118,7 +118,7 @@ export interface ScanTarget {
 
 export interface RuleContext {
   target: ScanTarget
-  /** Every target in this scan — MS-002 needs to see its neighbours. */
+  /** Every target in this scan - MS-002 needs to see its neighbours. */
   allTargets: ScanTarget[]
   lockfile?: Lockfile
 }
@@ -165,7 +165,7 @@ export interface ScanSummary {
   high: number
   medium: number
   low: number
-  /** Lowest grade across all servers — the number a CI gate should read. */
+  /** Lowest grade across all servers - the number a CI gate should read. */
   worstGrade: Grade
 }
 

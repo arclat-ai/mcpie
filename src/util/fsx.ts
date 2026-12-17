@@ -107,7 +107,7 @@ export async function collectSourceFiles(root: string): Promise<SourceFile[]> {
     }
 
     // A virtualenv can be named anything, so the name list alone is not enough
-    // — the marker file is what actually identifies one.
+    // - the marker file is what actually identifies one.
     if (entries.some((e) => e.isFile() && e.name === VENV_MARKER)) return
 
     for (const entry of entries) {
@@ -127,7 +127,7 @@ export async function collectSourceFiles(root: string): Promise<SourceFile[]> {
         const text = await fs.readFile(full, 'utf8')
         files.push({ path: full, relPath: path.relative(root, full).split(path.sep).join('/'), text })
       } catch {
-        // unreadable file — skip rather than fail the whole scan
+        // unreadable file - skip rather than fail the whole scan
       }
     }
   }

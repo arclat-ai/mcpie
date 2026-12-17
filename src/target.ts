@@ -10,7 +10,7 @@ import { collectSourceFiles, exists, isDirectory, readJson } from './util/fsx.js
 
 export interface ResolveOptions {
   cwd: string
-  /** Run the server and ask it for its tool list. Off by default — executing
+  /** Run the server and ask it for its tool list. Off by default - executing
    *  an unaudited server to audit it is exactly backwards. */
   live: boolean
   /** Download packages we can't find locally (always with --ignore-scripts). */
@@ -21,12 +21,25 @@ export interface ResolveOptions {
 const NPM_RUNNERS = new Set(['npx', 'pnpm', 'yarn', 'bunx', 'bun'])
 const PY_RUNNERS = new Set(['uvx', 'uv', 'pipx'])
 
+function runnerName(command: string): string {
+  return path.posix
+    .basename(command.replace(/\\/g, '/'))
+    .replace(/\.(exe|cmd|bat|ps1)$/i, '')
+    .toLowerCase()
+}
+
 /** Package specifier out of a launch command, e.g. `npx -y @scope/srv@1.2.3`. */
 export function packageFromCommand(command: string, args: string[] = []): string | undefined {
-  const bin = path.basename(command).replace(/\.(exe|cmd|ps1)$/i, '')
+  const bin = runnerName(command)
 
   if (NPM_RUNNERS.has(bin)) {
-    for (const arg of args) {
+    for (let i = 0; i < args.length; i++) {
+      const arg = args[i]!
+      if (arg.startsWith('--package=')) return arg.slice('--package='.length) || undefined
+      if (arg === '--package' || arg === '-p') {
+        const pkg = args[i + 1]
+        if (pkg && !pkg.startsWith('-')) return pkg
+      }
       if (arg.startsWith('-')) continue
       if (arg === 'dlx' || arg === 'exec' || arg === 'x') continue
       return arg
@@ -35,8 +48,11 @@ export function packageFromCommand(command: string, args: string[] = []): string
 
   if (PY_RUNNERS.has(bin)) {
     // `uvx --from relay-arclat relay-mcp` names the package after --from.
-    const fromIdx = args.indexOf('--from')
-    if (fromIdx !== -1 && args[fromIdx + 1]) return args[fromIdx + 1]
+    for (let i = 0; i < args.length; i++) {
+      const arg = args[i]!
+      if (arg.startsWith('--from=')) return arg.slice('--from='.length) || undefined
+      if (arg === '--from' && args[i + 1]) return args[i + 1]
+    }
     for (const arg of args) {
       if (arg.startsWith('-')) continue
       if (arg === 'run' || arg === 'tool') continue
@@ -68,8 +84,7 @@ const RUNNERS = new Set([
 ])
 
 function isRunner(candidate: string): boolean {
-  const base = path.basename(candidate).replace(/\.(exe|cmd|bat|ps1)$/i, '').toLowerCase()
-  return RUNNERS.has(base)
+  return RUNNERS.has(runnerName(candidate))
 }
 
 /**
@@ -78,7 +93,7 @@ function isRunner(candidate: string): boolean {
  * Returns `undefined` rather than guessing. An earlier version fell back to the
  * entrypoint's parent directory when no package root was found, which meant a
  * server launched as `.../Python311/Scripts/uvx.exe some-server` got the whole
- * Python installation scanned — and the report filled with findings about
+ * Python installation scanned - and the report filled with findings about
  * pywin32. Reporting "no source found" is the honest answer; inventing a source
  * tree is not.
  */
@@ -94,7 +109,7 @@ async function dirFromArgs(command: string, args: string[], cwd: string): Promis
 
     if (!(await exists(abs))) continue
 
-    // A file entrypoint — walk up to the nearest package root.
+    // A file entrypoint - walk up to the nearest package root.
     let dir = path.dirname(abs)
     for (let i = 0; i < 4; i++) {
       for (const marker of PACKAGE_MARKERS) {
@@ -140,13 +155,17 @@ async function fetchPackage(spec: string, timeoutMs: number): Promise<{ dir?: st
     child.on('exit', (code) => { clearTimeout(timer); resolve(code === 0) })
   })
 
-  if (!ok) return { note: `could not fetch ${spec} from the registry` }
+  if (!ok) {
+    await fs.rm(tmp, { recursive: true, force: true }).catch(() => {})
+    return { note: `could not fetch ${spec} from the registry` }
+  }
 
   const { name } = splitPackageSpec(spec)
   const dir = path.join(tmp, 'node_modules', ...name.split('/'))
   if (await isDirectory(dir)) {
     return { dir, note: `fetched ${spec} with --ignore-scripts for static analysis` }
   }
+  await fs.rm(tmp, { recursive: true, force: true }).catch(() => {})
   return { note: `fetched ${spec} but could not locate it on disk` }
 }
 
@@ -185,7 +204,7 @@ async function hydrate(target: ScanTarget, opts: ResolveOptions): Promise<ScanTa
         timeoutMs: opts.timeoutMs,
       })
       if (surface.tools.length > 0) {
-        // Live definitions are what the model actually receives — they win.
+        // Live definitions are what the model actually receives - they win.
         target.tools = surface.tools
       }
       target.prompts = surface.prompts
@@ -199,7 +218,7 @@ async function hydrate(target: ScanTarget, opts: ResolveOptions): Promise<ScanTa
     target.notes.push(
       target.url
         ? 'remote server: no local source to analyse (static rules cannot run)'
-        : 'no source found locally — run with --live to enumerate tools, or scan the package directly',
+        : 'no source found locally - run with --live to enumerate tools, or scan the package directly',
     )
   }
 
@@ -237,7 +256,7 @@ export async function resolveDiscovered(
       target.packageName = name
       target.packageVersion = version
       if (!target.dir) target.dir = await findInstalledPackage(name, opts.cwd)
-      if (!target.dir && opts.fetch && !PY_RUNNERS.has(path.basename(server.command))) {
+      if (!target.dir && opts.fetch && !PY_RUNNERS.has(runnerName(server.command))) {
         const fetched = await fetchPackage(spec, opts.timeoutMs)
         target.notes.push(fetched.note)
         target.dir = fetched.dir

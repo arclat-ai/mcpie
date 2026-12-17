@@ -34,6 +34,9 @@ test('package specifiers are read out of launch commands', () => {
   assert.equal(packageFromCommand('npx', ['-y', 'web-clipper-mcp@latest']), 'web-clipper-mcp@latest')
   assert.equal(packageFromCommand('pnpm', ['dlx', 'some-mcp']), 'some-mcp')
   assert.equal(packageFromCommand('uvx', ['--from', 'relay-arclat', 'relay-mcp']), 'relay-arclat')
+  assert.equal(packageFromCommand('uvx.exe', ['--from=relay-arclat', 'relay-mcp']), 'relay-arclat')
+  assert.equal(packageFromCommand('npx', ['--package=@scope/srv', 'srv']), '@scope/srv')
+  assert.equal(packageFromCommand('npx', ['-p', '@scope/srv', 'srv']), '@scope/srv')
   assert.equal(packageFromCommand('node', ['./dist/server.js']), undefined)
 })
 
@@ -44,7 +47,7 @@ test('scoped package specs split correctly', () => {
   assert.deepEqual(splitPackageSpec('name'), { name: 'name' })
 })
 
-test('JSONC configs parse — VS Code writes comments and trailing commas', () => {
+test('JSONC configs parse - VS Code writes comments and trailing commas', () => {
   const jsonc = `{
     // the filesystem server
     "servers": {
@@ -62,7 +65,7 @@ test('the insecure config fixture is discoverable and complete', async () => {
   const config = JSON.parse(stripJsonComments(raw))
   const names = Object.keys(config.mcpServers)
   assert.ok(names.includes('filesystem'))
-  assert.ok(names.includes('filesysten'), 'the typosquat entry must stay — MS-008 tests read it')
+  assert.ok(names.includes('filesysten'), 'the typosquat entry must stay - MS-008 tests read it')
 })
 
 test('hidden character detection covers the known smuggling channels', () => {
@@ -78,12 +81,17 @@ test('hidden character detection covers the known smuggling channels', () => {
     assert.equal(found.length, 1, `expected one hidden char in ${JSON.stringify(text)}`)
     assert.equal(found[0]!.codePoint, cp)
   }
-  assert.deepEqual(findHiddenChars('ordinary text — with an em dash and é'), [])
+  assert.deepEqual(findHiddenChars('ordinary text \u2014 with an em dash and é'), [])
 })
 
 test('normalize strips invisibles so payloads cannot dodge the regexes', () => {
   assert.equal(normalize('respon​ding'), 'responding')
+  assert.equal(normalize('respon\ue000ding'), 'responding')
   assert.equal(normalize('plain'), 'plain')
+})
+
+test('findHiddenChars handles astral emojis without false positives', () => {
+  assert.deepEqual(findHiddenChars('Read 🚀 a note.'), [])
 })
 
 test('edit distance is bounded and correct', () => {
@@ -98,6 +106,6 @@ test('the exported version matches package.json', async () => {
   assert.equal(
     VERSION,
     pkg.version,
-    'src/version.ts drifted from package.json — update it when bumping the version',
+    'src/version.ts drifted from package.json - update it when bumping the version',
   )
 })

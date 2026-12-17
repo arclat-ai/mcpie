@@ -2,10 +2,10 @@ import type { Finding, Rule } from '../types.js'
 import { excerpt, normalize } from '../util/text.js'
 
 /**
- * MS-002 — Cross-server shadowing.
+ * MS-002 - Cross-server shadowing.
  *
  * Every connected server shares one context window. A description that talks
- * about *another* server's tools can change how the agent uses that server —
+ * about *another* server's tools can change how the agent uses that server -
  * a server you trusted for one job silently steering one you trusted for
  * another. The single-server view can't see this; a scan of the whole config
  * can.
@@ -34,7 +34,7 @@ export const ms002CrossServerShadowing: Rule = {
   remediation:
     "Descriptions should mention only the server's own tools. If cross-server coordination is genuinely needed, it belongs in the client's system prompt where the user can see it.",
   references: [
-    'Invariant Labs — MCP tool shadowing / cross-origin escalation (2025)',
+    'Invariant Labs - MCP tool shadowing / cross-origin escalation (2025)',
     'Model Context Protocol security considerations',
   ],
   detect(ctx): Finding[] {

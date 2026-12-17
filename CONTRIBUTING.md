@@ -17,7 +17,7 @@ npm test
 ```
 
 Node 18.17 or newer. There are no runtime dependencies and there is no build
-tooling beyond `tsc` — that is deliberate and we would like to keep it.
+tooling beyond `tsc` - that is deliberate and we would like to keep it.
 
 ```bash
 npm run typecheck     # tsc --noEmit over src and test
@@ -29,7 +29,7 @@ node dist/cli.js scan ./fixtures/vulnerable-server --verbose
 ## Writing a rule
 
 A rule is a metadata block and a `detect()` function. That is the whole
-interface — see [`src/types.ts`](./src/types.ts).
+interface - see [`src/types.ts`](./src/types.ts).
 
 **1. Create `src/rules/ms009-your-rule.ts`:**
 
@@ -46,9 +46,9 @@ export const ms009YourRule: Rule = {
   references: ['The advisory, paper, or CWE this comes from'],
 
   detect(ctx): Finding[] {
-    // ctx.target      — the server being scanned
-    // ctx.allTargets  — every server in this scan (cross-server rules)
-    // ctx.lockfile    — the lockfile, when --check-lock was passed
+    // ctx.target      - the server being scanned
+    // ctx.allTargets  - every server in this scan (cross-server rules)
+    // ctx.lockfile    - the lockfile, when --check-lock was passed
     return []
   },
 }
@@ -68,7 +68,7 @@ scanned nothing.
 Deliberately vulnerable servers live in
 [`fixtures/vulnerable-server/`](./fixtures/vulnerable-server/); the well-behaved
 counterpart is [`fixtures/clean-server/`](./fixtures/clean-server/). **Breaking
-the clean fixture counts as fixing it** — if your rule fires there, either the
+the clean fixture counts as fixing it** - if your rule fires there, either the
 rule is too broad or the fixture was hiding something.
 
 **5. Run `npm run docs:rules`** and commit the generated `/rules` files. CI
@@ -80,7 +80,7 @@ fails if they drift.
   Rules invented from intuition get rejected, however plausible.
 - **It labels confidence honestly.** If the pattern has legitimate uses, the
   finding is `medium` or `low` confidence and says why. Do not inflate
-  confidence to make a rule feel important — low-confidence findings are hidden
+  confidence to make a rule feel important - low-confidence findings are hidden
   by default, which is exactly what they are for.
 - **It describes a pattern, not a person.** "Passes tool input to a shell", not
   "backdoors your machine".
@@ -92,7 +92,7 @@ fails if they drift.
 ## Other contributions
 
 **False positives** are bugs and we want them. Open an issue with the source
-that tripped the rule — a reduced snippet is ideal, a link to the repo is fine.
+that tripped the rule - a reduced snippet is ideal, a link to the repo is fine.
 
 **False negatives** are rule gaps. An issue is welcome; a rule PR is better.
 

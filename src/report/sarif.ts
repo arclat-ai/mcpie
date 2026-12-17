@@ -51,7 +51,7 @@ export function renderSarif(report: ScanReport): string {
               help: {
                 text: `${rule.description}\n\nRemediation: ${rule.remediation}\n\nReferences:\n${rule.references.map((r) => `- ${r}`).join('\n')}`,
                 markdown: [
-                  `**${rule.id} — ${rule.title}**`,
+                  `**${rule.id} - ${rule.title}**`,
                   '',
                   rule.description,
                   '',

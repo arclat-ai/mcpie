@@ -16,7 +16,7 @@ month.
 | Acknowledgement | within 3 working days |
 | Initial assessment | within 7 days |
 | Fix or mitigation plan | within 30 days for high and critical |
-| Credit | yours by default — tell us if you would rather not be named |
+| Credit | yours by default - tell us if you would rather not be named |
 
 We will keep you updated while we work, and we will tell you before we publish.
 
@@ -33,14 +33,14 @@ The parts of mcpie an attacker can reach with a hostile input:
   Anything that bypasses that is a vulnerability.
 - **Report injection.** Findings that let attacker-controlled text forge output,
   corrupt SARIF, or execute in a viewer.
-- **Denial of service** through a crafted input that hangs or exhausts memory —
+- **Denial of service** through a crafted input that hangs or exhausts memory -
   the file walker is bounded and should stay that way.
 
 ### What does not count
 
 - Findings that mcpie misses. False negatives are a rule gap: open a normal
   issue or, better, a rule PR.
-- False positives. Same — a normal issue, ideally with the source that tripped it.
+- False positives. Same - a normal issue, ideally with the source that tripped it.
 - Results from `--live`, which runs the server you pointed it at. That is
   documented, opt-in, and off by default precisely because it is dangerous.
 
@@ -60,8 +60,8 @@ ask contributors to follow.
 4. **Do not test against other people's data or infrastructure.** Static
    analysis and your own machine only.
 
-If you want help with a disclosure — drafting it, finding the right contact,
-or coordinating a date — email security@arclat.com and we will help.
+If you want help with a disclosure - drafting it, finding the right contact,
+or coordinating a date - email security@arclat.com and we will help.
 
 ## Supported versions
 

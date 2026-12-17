@@ -17,7 +17,7 @@ export const SEVERITY_WEIGHT: Record<Severity, number> = {
   low: 2,
 }
 
-/** Low-confidence findings still cost something — just not much. */
+/** Low-confidence findings still cost something - just not much. */
 export const CONFIDENCE_FACTOR: Record<Confidence, number> = {
   high: 1,
   medium: 0.6,
@@ -57,7 +57,7 @@ export function scoreFindings(findings: Finding[]): number {
 }
 
 export function gradeFor(score: number, findings: Finding[]): Grade {
-  // A confirmed critical is an F regardless of what the arithmetic says —
+  // A confirmed critical is an F regardless of what the arithmetic says -
   // averaging away a command-injection finding would be dishonest.
   if (findings.some((f) => f.severity === 'critical' && f.confidence === 'high')) return 'F'
   if (score >= 90) return 'A'
@@ -74,7 +74,7 @@ export function worstGrade(grades: Grade[]): Grade {
   return grades.reduce((worst, g) => (GRADE_ORDER.indexOf(g) > GRADE_ORDER.indexOf(worst) ? g : worst), 'A' as Grade)
 }
 
-/** True when `grade` is worse than `threshold` — the CI gate. */
+/** True when `grade` is worse than `threshold` - the CI gate. */
 export function gradeBelow(grade: Grade, threshold: Grade): boolean {
   return GRADE_ORDER.indexOf(grade) > GRADE_ORDER.indexOf(threshold)
 }

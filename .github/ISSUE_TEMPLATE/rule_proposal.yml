@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Rules are the highest-value contribution to mcpie. If you already have a
-        detector, open a PR instead — see [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md).
+        detector, open a PR instead - see [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md).
 
   - type: textarea
     id: attack

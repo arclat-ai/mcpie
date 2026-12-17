@@ -3,7 +3,7 @@ import { hashTool } from '../lockfile.js'
 import { excerpt } from '../util/text.js'
 
 /**
- * MS-007 — Rug pull.
+ * MS-007 - Rug pull.
  *
  * An MCP server is approved once and trusted forever. Nothing in the protocol
  * re-prompts the user when a tool description changes, so a server can ship a
@@ -25,7 +25,7 @@ export const ms007RugPull: Rule = {
   remediation:
     'Pin server versions to an exact release, commit an `mcpie-lock.json`, and run `mcpie scan --check-lock` in CI so a changed tool surface fails the build.',
   references: [
-    'Invariant Labs — MCP rug pull attacks (2025)',
+    'Invariant Labs - MCP rug pull attacks (2025)',
     'CWE-494: Download of Code Without Integrity Check',
   ],
   detect(ctx): Finding[] {
@@ -53,7 +53,7 @@ export const ms007RugPull: Rule = {
           category: 'supply-chain',
           severity: 'medium',
           confidence: 'high',
-          message: `Server "${target.name}" installs \`${target.packageName}@${version}\` — a moving tag, not a fixed release.`,
+          message: `Server "${target.name}" installs \`${target.packageName}@${version}\` - a moving tag, not a fixed release.`,
           evidence: `${target.packageName}@${version}`,
           location: { file: target.configFile, symbol: `config/${target.name}` },
           remediation: 'Replace the tag with the exact version you reviewed.',
@@ -102,7 +102,7 @@ export const ms007RugPull: Rule = {
           category: 'supply-chain',
           severity: 'medium',
           confidence: 'high',
-          message: `Server "${target.name}" is not in the lockfile — it was added since the last \`mcpie lock\`.`,
+          message: `Server "${target.name}" is not in the lockfile - it was added since the last \`mcpie lock\`.`,
           remediation: 'Review the new server, then re-run `mcpie lock` to accept it.',
         })
       }
@@ -120,7 +120,7 @@ export const ms007RugPull: Rule = {
           category: 'supply-chain',
           severity: 'high',
           confidence: 'high',
-          message: `Tool "${name}" is new since the lockfile was written — the server gained a capability without re-approval.`,
+          message: `Tool "${name}" is new since the lockfile was written - the server gained a capability without re-approval.`,
           location: { symbol: `tools/${name}` },
           remediation: 'Read the new tool definition in full, then re-run `mcpie lock` if you accept it.',
         })

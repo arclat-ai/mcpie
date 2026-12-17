@@ -8,7 +8,7 @@ export const LOCKFILE_NAME = 'mcpie-lock.json'
 /**
  * A tool's *semantic* surface: the parts a model reads and acts on.
  *
- * Formatting is normalized away deliberately — reindenting a schema is not a
+ * Formatting is normalized away deliberately - reindenting a schema is not a
  * rug pull, and a lockfile that cries wolf on whitespace is a lockfile people
  * turn off. Invisible characters are *not* normalized away: a description that
  * gains a zero-width payload has genuinely changed.

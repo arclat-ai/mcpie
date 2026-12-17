@@ -63,7 +63,7 @@ export function runRules(target: ScanTarget, allTargets: ScanTarget[], opts: Eng
     try {
       findings.push(...rule.detect({ target, allTargets, lockfile: opts.lockfile }))
     } catch (err) {
-      // A broken rule must not take the scan down with it — the other seven
+      // A broken rule must not take the scan down with it - the other seven
       // still have something useful to say.
       target.notes.push(`rule ${rule.id} failed: ${(err as Error).message}`)
     }
@@ -91,11 +91,16 @@ export function buildReport(targets: ScanTarget[], opts: EngineOptions = {}): Sc
     // Score on everything the rules found, then report the filtered view.
     // Hiding a finding from the terminal should not improve the grade.
     const score = scoreFindings(all)
-    const hiddenLowConfidence = all.length - shown.length
+    const afterSeverity = opts.minSeverity
+      ? filterForDisplay(all, { minSeverity: opts.minSeverity, includeLowConfidence: true })
+      : all
+    const hiddenLowConfidence = opts.includeLowConfidence
+      ? 0
+      : afterSeverity.filter((f) => f.confidence === 'low').length
 
     const notes = [...target.notes]
-    if (hiddenLowConfidence > 0 && !opts.includeLowConfidence) {
-      notes.push(`${hiddenLowConfidence} low-confidence finding(s) hidden — re-run with --verbose to see them`)
+    if (hiddenLowConfidence > 0) {
+      notes.push(`${hiddenLowConfidence} low-confidence finding(s) hidden - re-run with --verbose to see them`)
     }
 
     return {

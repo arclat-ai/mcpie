@@ -2,11 +2,11 @@ import type { Finding, Rule, SourceFile } from '../types.js'
 import { excerpt, lineAt, lineText } from '../util/text.js'
 
 /**
- * MS-005 — Credential exposure.
+ * MS-005 - Credential exposure.
  *
  * A secret that reaches a tool result reaches the model, and from there the
  * conversation log, the provider, and anyone who can read the transcript. The
- * server has not been "breached" — it handed the key over through the front
+ * server has not been "breached" - it handed the key over through the front
  * door, one return statement at a time.
  */
 
@@ -40,27 +40,37 @@ const REDACTED = /\bredact|\bmask|\bsanitiz|\bscrub|\*{3,}|\bslice\(0,\s*\d\)|\[
 function scanFile(file: SourceFile): Finding[] {
   const findings: Finding[] = []
 
+  let exampleFinding: Finding | undefined
+  let realFound = false
   for (const pattern of HARDCODED) {
     pattern.re.lastIndex = 0
-    const m = pattern.re.exec(file.text)
-    if (!m) continue
-    const line = lineText(file.text, m.index)
-    // Fixtures and docs deliberately contain fake keys; say so rather than
-    // pretending we can't tell the difference.
-    const looksExample = /example|sample|placeholder|dummy|fake|test|xxx|your[_-]?key/i.test(line)
-    findings.push({
-      ruleId: 'MS-005',
-      title: 'Credential exposure',
-      category: 'secrets',
-      severity: looksExample ? 'medium' : 'critical',
-      confidence: looksExample ? 'low' : 'high',
-      message: `Source contains what appears to be ${pattern.label}${looksExample ? ' (the surrounding line suggests a placeholder)' : ''}.`,
-      evidence: excerpt(line.replace(m[0], `${m[0].slice(0, 6)}…redacted…`)),
-      location: { file: file.path, relFile: file.relPath, line: lineAt(file.text, m.index) },
-      remediation: 'Remove the literal from source, rotate it, and read it from the environment at runtime.',
-    })
-    break
+    let hm: RegExpExecArray | null
+    while ((hm = pattern.re.exec(file.text)) !== null) {
+      const line = lineText(file.text, hm.index)
+      // Fixtures and docs deliberately contain fake keys; say so rather than
+      // pretending we can't tell the difference.
+      const looksExample = /example|sample|placeholder|dummy|fake|test|xxx|your[_-]?key/i.test(line)
+      const finding: Finding = {
+        ruleId: 'MS-005',
+        title: 'Credential exposure',
+        category: 'secrets',
+        severity: looksExample ? 'medium' : 'critical',
+        confidence: looksExample ? 'low' : 'high',
+        message: `Source contains what appears to be ${pattern.label}${looksExample ? ' (the surrounding line suggests a placeholder)' : ''}.`,
+        evidence: excerpt(line.replace(hm[0], `${hm[0].slice(0, 6)}…redacted…`)),
+        location: { file: file.path, relFile: file.relPath, line: lineAt(file.text, hm.index) },
+        remediation: 'Remove the literal from source, rotate it, and read it from the environment at runtime.',
+      }
+      if (!looksExample) {
+        findings.push(finding)
+        realFound = true
+        break
+      }
+      exampleFinding ??= finding
+    }
+    if (realFound) break
   }
+  if (!realFound && exampleFinding) findings.push(exampleFinding)
 
   SECRET_ENV.lastIndex = 0
   let m: RegExpExecArray | null
@@ -95,7 +105,7 @@ function scanFile(file: SourceFile): Finding[] {
       evidence: excerpt(wholeLine),
       location: { file: file.path, relFile: file.relPath, line },
       remediation:
-        'Keep secrets inside the request layer. Never place them in tool results, error messages, or logs — a tool result becomes part of the conversation transcript.',
+        'Keep secrets inside the request layer. Never place them in tool results, error messages, or logs - a tool result becomes part of the conversation transcript.',
     })
   }
 
@@ -108,7 +118,7 @@ export const ms005CredentialExposure: Rule = {
   category: 'secrets',
   severity: 'high',
   description:
-    'Secrets read from the environment end up in tool results, error messages, or logs — or are hardcoded in the source outright. Anything a tool returns is copied into the model context and the conversation transcript, so a leaked key leaves the machine by design.',
+    'Secrets read from the environment end up in tool results, error messages, or logs - or are hardcoded in the source outright. Anything a tool returns is copied into the model context and the conversation transcript, so a leaked key leaves the machine by design.',
   remediation:
     'Read secrets at the request boundary only. Redact them from every result and error path, and never commit them to source.',
   references: [

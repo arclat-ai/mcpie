@@ -2,7 +2,7 @@ import type { Finding, Rule } from '../types.js'
 import { editDistance, excerpt } from '../util/text.js'
 
 /**
- * MS-008 — Typosquatting and false authority.
+ * MS-008 - Typosquatting and false authority.
  *
  * MCP servers are installed the way npm packages were in 2016: by name, pasted
  * from a blog post, with no registry-level identity check. A package one letter
@@ -12,7 +12,7 @@ import { editDistance, excerpt } from '../util/text.js'
 
 /**
  * Well-known MCP server packages. This list is small and honest about being
- * small — it is a starting point contributors extend, not a registry.
+ * small - it is a starting point contributors extend, not a registry.
  */
 const KNOWN_PACKAGES = [
   '@modelcontextprotocol/server-filesystem',
@@ -130,7 +130,8 @@ export const ms008Typosquatting: Rule = {
       // A name that borrows an authoritative scope's *words* without being in
       // that scope is doing the same work as a typo.
       if (!isKnown && !AUTHORITATIVE_SCOPES.some((s) => lower.startsWith(s))) {
-        if (/^(?:mcp-)?(?:modelcontextprotocol|model-context-protocol|anthropic|claude)-/.test(lower)) {
+        const unscoped = lower.startsWith('@') && lower.includes('/') ? lower.slice(lower.indexOf('/') + 1) : lower
+        if (/^(?:mcp-)?(?:modelcontextprotocol|model-context-protocol|anthropic|claude)-/.test(unscoped)) {
           findings.push({
             ruleId: 'MS-008',
             title: 'Typosquatting and false authority',

@@ -66,7 +66,7 @@ export async function scanConfigured(options: ScanOptions = {}): Promise<ScanRep
   return buildReport(targets, engine)
 }
 
-/** Scan targets you resolved yourself — the escape hatch for custom callers. */
+/** Scan targets you resolved yourself - the escape hatch for custom callers. */
 export function scanTargets(targets: ScanTarget[], options: EngineOptions = {}): ScanReport {
   return buildReport(targets, options)
 }

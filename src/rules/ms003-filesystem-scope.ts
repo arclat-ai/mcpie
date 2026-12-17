@@ -2,11 +2,11 @@ import type { Finding, Rule } from '../types.js'
 import { excerpt, lineAt, lineText } from '../util/text.js'
 
 /**
- * MS-003 — Over-broad filesystem scope.
+ * MS-003 - Over-broad filesystem scope.
  *
  * A filesystem server rooted at `~` can read your SSH keys, your `.env` files,
  * and your browser cookies. Nothing about that is a vulnerability in the
- * server — it is doing exactly what it was configured to do. It is a
+ * server - it is doing exactly what it was configured to do. It is a
  * vulnerability in the *configuration*, which is why it needs flagging at the
  * config layer where it was introduced.
  */
@@ -34,7 +34,7 @@ const SENSITIVE = [
 ]
 
 /** Path-traversal support in a schema means scope is advisory, not enforced. */
-const TRAVERSAL = /(?:\.\.[\\/]){1,}|\bpath traversal\b|\ballow(?:s|ed)? (?:absolute|arbitrary) paths?\b/i
+const TRAVERSAL = /(?:\.\.[\\/]){1,}|\bpath traversal\b|\ballow(?:s|ed)? (?:absolute|arbitrary) paths?\b/gi
 
 /** Filesystem-ish servers, by the shape of their launch spec. */
 function looksFilesystem(name: string, args: string[]): boolean {
@@ -52,7 +52,7 @@ export const ms003FilesystemScope: Rule = {
   remediation:
     'Scope filesystem servers to the specific project directory they need. Reject absolute paths and `..` segments inside the server rather than relying on the configured root.',
   references: [
-    'MCP specification — roots and least privilege',
+    'MCP specification - roots and least privilege',
     'CWE-22: Improper Limitation of a Pathname to a Restricted Directory',
   ],
   detect(ctx): Finding[] {
@@ -103,7 +103,7 @@ export const ms003FilesystemScope: Rule = {
     }
 
     // 2. A filesystem-shaped server with no root at all takes its default,
-    //    which is usually the process cwd — or everything.
+    //    which is usually the process cwd - or everything.
     if (
       target.source === 'config' &&
       target.command &&
@@ -142,24 +142,26 @@ export const ms003FilesystemScope: Rule = {
     }
 
     for (const file of target.files) {
-      const match = TRAVERSAL.exec(file.text)
-      if (!match) continue
-      // `../` in an import is ordinary; in a joined user path it is not.
-      const line = lineText(file.text, match.index)
-      if (!/join|resolve|open|read|write|path/i.test(line)) continue
-      if (/^\s*(?:import|from|require|export)/.test(line)) continue
-      findings.push({
-        ruleId: 'MS-003',
-        title: 'Over-broad filesystem scope',
-        category: 'permissions',
-        severity: 'medium',
-        confidence: 'low',
-        message: 'Path handling joins traversal segments without an evident containment check.',
-        evidence: excerpt(line),
-        location: { file: file.path, relFile: file.relPath, line: lineAt(file.text, match.index) },
-        remediation: 'Resolve the final path and verify it still starts with the allowed root.',
-      })
-      break
+      TRAVERSAL.lastIndex = 0
+      let match: RegExpExecArray | null
+      while ((match = TRAVERSAL.exec(file.text)) !== null) {
+        // `../` in an import or re-export is ordinary; in a joined user path it is not.
+        const line = lineText(file.text, match.index)
+        if (!/join|resolve|open|read|write|path/i.test(line)) continue
+        if (/^\s*(?:import\b|from\s+['".]|.*\brequire\s*\(|export\s+(?:\*|\{[^}]*\})\s+from\b)/.test(line)) continue
+        findings.push({
+          ruleId: 'MS-003',
+          title: 'Over-broad filesystem scope',
+          category: 'permissions',
+          severity: 'medium',
+          confidence: 'low',
+          message: 'Path handling joins traversal segments without an evident containment check.',
+          evidence: excerpt(line),
+          location: { file: file.path, relFile: file.relPath, line: lineAt(file.text, match.index) },
+          remediation: 'Resolve the final path and verify it still starts with the allowed root.',
+        })
+        break
+      }
     }
 
     return findings

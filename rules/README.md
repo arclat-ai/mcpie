@@ -31,7 +31,7 @@ discounted by `1/n` so one noisy rule cannot sink a server on its own.
 | low | 2 | | | |
 
 Grades: **A** ≥ 90, **B** ≥ 75, **C** ≥ 60, **D** ≥ 40, **F** below 40.
-A high-confidence critical finding is an **F** regardless of the arithmetic —
+A high-confidence critical finding is an **F** regardless of the arithmetic -
 averaging away a command-injection finding would be dishonest.
 
 The whole formula is [`src/score.ts`](../src/score.ts), and it is short on purpose.
@@ -39,5 +39,5 @@ The whole formula is [`src/score.ts`](../src/score.ts), and it is short on purpo
 ## Writing a rule
 
 A rule is a metadata block plus a `detect()` function. See
-[CONTRIBUTING.md](../CONTRIBUTING.md) — a rule PR with a fixture proving it fires
+[CONTRIBUTING.md](../CONTRIBUTING.md) - a rule PR with a fixture proving it fires
 (and one proving it stays quiet) is the fastest path to a merge.

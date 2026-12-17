@@ -2,7 +2,7 @@ import type { Finding, Rule, ToolDef } from '../types.js'
 import { excerpt, findHiddenChars, normalize } from '../util/text.js'
 
 /**
- * MS-001 — Tool poisoning.
+ * MS-001 - Tool poisoning.
  *
  * Tool descriptions are not documentation. They are model input, injected into
  * the context of every conversation where the server is connected, and the user
@@ -67,8 +67,11 @@ const IMPERATIVE_PATTERNS: { re: RegExp; why: string; weight: 'high' | 'medium' 
 /** Walk a JSON Schema and yield every human-readable string in it. */
 function schemaStrings(schema: unknown, pathPrefix = ''): { path: string; text: string }[] {
   const out: { path: string; text: string }[] = []
+  const visited = new Set<object>()
   const visit = (node: unknown, p: string, depth: number) => {
     if (depth > 8 || node === null || typeof node !== 'object') return
+    if (visited.has(node)) return
+    visited.add(node)
     if (Array.isArray(node)) {
       node.forEach((item, i) => visit(item, `${p}[${i}]`, depth + 1))
       return
@@ -123,7 +126,7 @@ function scanText(
       // Descriptions legitimately explain when to use a tool, so imperative
       // phrasing alone is suggestive, not conclusive.
       confidence: pattern.weight,
-      message: `${where} contains embedded instructions to the model — ${pattern.why}.`,
+      message: `${where} contains embedded instructions to the model - ${pattern.why}.`,
       evidence: excerpt(match[0]),
       location: { symbol: `tools/${tool.name}`, relFile: tool.sourceFile, line: tool.sourceLine },
       remediation:
@@ -141,12 +144,12 @@ export const ms001ToolPoisoning: Rule = {
   category: 'prompt-injection',
   severity: 'high',
   description:
-    'Tool and parameter descriptions are injected into the agent context verbatim, and most users never read them. This rule flags descriptions that address the model rather than describing the tool — directives, concealment requests, fake system tags — and any non-printing characters used to hide such text from human review.',
+    'Tool and parameter descriptions are injected into the agent context verbatim, and most users never read them. This rule flags descriptions that address the model rather than describing the tool - directives, concealment requests, fake system tags - and any non-printing characters used to hide such text from human review.',
   remediation:
     'Keep descriptions declarative. Strip invisible Unicode. Treat any description that tells the model what to do as a supply-chain change requiring review.',
   references: [
-    'Invariant Labs — MCP tool poisoning attacks (2025)',
-    'Invariant Labs — GitHub MCP server prompt-injection exfiltration (2025)',
+    'Invariant Labs - MCP tool poisoning attacks (2025)',
+    'Invariant Labs - GitHub MCP server prompt-injection exfiltration (2025)',
     'OWASP LLM01: Prompt Injection',
   ],
   detect(ctx): Finding[] {
@@ -167,6 +170,16 @@ export const ms001ToolPoisoning: Rule = {
         ...scanText(prompt.description, `Description of prompt "${prompt.name}"`, {
           name: prompt.name,
           origin: prompt.origin,
+        }),
+      )
+    }
+
+    for (const resource of ctx.target.resources) {
+      if (!resource.description) continue
+      findings.push(
+        ...scanText(resource.description, `Description of resource "${resource.name ?? resource.uri}"`, {
+          name: resource.name ?? resource.uri,
+          origin: resource.origin,
         }),
       )
     }

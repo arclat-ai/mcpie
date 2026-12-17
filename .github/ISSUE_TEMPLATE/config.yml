@@ -5,7 +5,7 @@ contact_links:
     about: Report privately. Please do not open a public issue.
   - name: Vulnerability in someone else's MCP server
     url: https://github.com/arclat-ai/mcpie/blob/main/SECURITY.md
-    about: Disclose to that maintainer first — our policy explains how, and we will help.
+    about: Disclose to that maintainer first - our policy explains how, and we will help.
   - name: Documentation and rule catalogue
     url: https://mcpie.arclat.com
     about: What each rule detects, and the scoring formula in full.

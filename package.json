@@ -53,7 +53,7 @@
     "prepublishOnly": "npm run clean && npm run build && npm test && npm run docs:rules",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "pretest": "tsc -p tsconfig.test.json",
-    "test": "node --test \".tmp-test/test/*.test.js\"",
+    "test": "node scripts/run-tests.mjs",
     "docs:rules": "node scripts/gen-rule-docs.mjs",
     "dev": "npm run build && node dist/cli.js"
   },

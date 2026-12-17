@@ -8,7 +8,7 @@ body:
       value: |
         For a **false positive**, use the false-positive template instead.
         For a **security issue in mcpie itself**, see [SECURITY.md](../blob/main/SECURITY.md)
-        — please do not open a public issue.
+        - please do not open a public issue.
 
   - type: textarea
     id: what

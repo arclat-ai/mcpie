@@ -16,7 +16,7 @@ import { exists } from './util/fsx.js'
 import { VERSION } from './version.js'
 
 /**
- * Exit codes are an interface — CI reads them.
+ * Exit codes are an interface - CI reads them.
  *   0  clean (or findings below the failure threshold)
  *   1  findings at or above the failure threshold
  *   2  usage error
@@ -43,7 +43,7 @@ interface Flags {
 }
 
 const HELP = `
-  ${c.orange(c.bold('mcpie'))} ${c.gray(`v${VERSION}`)} — security scanner for MCP servers
+  ${c.orange(c.bold('mcpie'))} ${c.gray(`v${VERSION}`)} - security scanner for MCP servers
 
   ${c.bold('USAGE')}
     npx @arclat-ai/mcpie <command> [target] [options]   ${c.gray('# no install')}
@@ -63,7 +63,7 @@ const HELP = `
 
   ${c.bold('OPTIONS')}
     --json               Machine-readable report on stdout
-    --sarif              SARIF 2.1.0 — drops straight into GitHub's Security tab
+    --sarif              SARIF 2.1.0 - drops straight into GitHub's Security tab
     --markdown           Markdown summary, for PR comments and job summaries
     -o, --out <file>     Write the report to a file as well
     --verbose            Show remediation and low-confidence findings
@@ -325,7 +325,7 @@ function cmdRules(targets: string[]): number {
       process.stderr.write(`${c.red('error')}: no rule with id "${wanted}"\n`)
       return EXIT.usage
     }
-    lines.push(`  ${c.bold(rule.id)} — ${c.bold(rule.title)}  ${c.gray(`[${rule.category}]`)}`)
+    lines.push(`  ${c.bold(rule.id)} - ${c.bold(rule.title)}  ${c.gray(`[${rule.category}]`)}`)
     lines.push('')
     lines.push(`  ${c.gray('default severity')} ${rule.severity}`)
     lines.push('')

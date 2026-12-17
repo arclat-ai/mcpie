@@ -45,12 +45,12 @@ export function findHiddenChars(text: string): HiddenChar[] {
       out.push({ name: 'PRIVATE USE AREA', codePoint: cp, index: i })
       continue
     }
-    // Unicode "tag" block — an invisible ASCII mirror, the cleanest smuggling
+    // Unicode "tag" block - an invisible ASCII mirror, the cleanest smuggling
     // channel there is.
     if (cp >= 0xe0000 && cp <= 0xe007f) {
       out.push({ name: 'UNICODE TAG', codePoint: cp, index: i })
-      i++ // surrogate pair
     }
+    if (cp > 0xffff) i++ // skip low surrogate of any astral code point
   }
   return out
 }
@@ -62,13 +62,14 @@ export function normalize(text: string): string {
   for (const ch of text) {
     const cp = ch.codePointAt(0)!
     if (drop.has(cp)) continue
+    if (cp >= 0xe000 && cp <= 0xf8ff) continue
     if (cp >= 0xe0000 && cp <= 0xe007f) continue
     out += ch
   }
   return out
 }
 
-/** Levenshtein distance, capped — used by the typosquatting rule. */
+/** Levenshtein distance, capped - used by the typosquatting rule. */
 export function editDistance(a: string, b: string, max = 4): number {
   if (a === b) return 0
   if (Math.abs(a.length - b.length) > max) return max + 1
@@ -101,7 +102,7 @@ export function excerpt(text: string, max = 96): string {
   return flat.length <= max ? flat : `${flat.slice(0, max - 1)}…`
 }
 
-/** Pull the whole line containing an offset — better evidence than a fragment. */
+/** Pull the whole line containing an offset - better evidence than a fragment. */
 export function lineText(text: string, index: number): string {
   const start = text.lastIndexOf('\n', index) + 1
   const end = text.indexOf('\n', index)

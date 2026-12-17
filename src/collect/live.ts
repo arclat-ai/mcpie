@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process'
 import type { PromptDef, ResourceDef, ToolDef } from '../types.js'
+import { VERSION } from '../version.js'
 
 /**
  * A minimal MCP stdio client: initialize → initialized → tools/list.
@@ -106,7 +107,7 @@ export async function enumerateLive(opts: LiveOptions): Promise<LiveSurface> {
       send('initialize', {
         protocolVersion: '2025-06-18',
         capabilities: {},
-        clientInfo: { name: 'mcpie', version: '0.1.0' },
+        clientInfo: { name: 'mcpie', version: VERSION },
       }),
       spawnFailure,
     ])) as { serverInfo?: { name?: string; version?: string } } | undefined

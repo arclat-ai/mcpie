@@ -3,7 +3,7 @@
 # One-shot GitHub repo configuration: description, homepage, and topics.
 #
 # GitHub stores these server-side, not in the repo, so they cannot live in a
-# committed file — this script is the closest thing to version-controlling them.
+# committed file - this script is the closest thing to version-controlling them.
 # Re-running it is safe and idempotent.
 #
 #   gh auth login
@@ -13,7 +13,7 @@ set -euo pipefail
 
 REPO="${1:-arclat-ai/mcpie}"
 
-DESCRIPTION="Security scanner for MCP servers — npm audit for the Model Context Protocol. Finds tool poisoning, over-broad permissions, credential exposure and rug pulls. Zero dependencies."
+DESCRIPTION="Security scanner for MCP servers: npm audit for the Model Context Protocol. Finds tool poisoning, over-broad permissions, credential exposure and rug pulls. Zero dependencies."
 HOMEPAGE="https://mcpie.arclat.com"
 
 TOPICS=(
@@ -60,6 +60,6 @@ echo "Done. Remaining manual steps (GitHub does not expose these to gh):"
 echo "  1. Settings → Security → enable private vulnerability reporting"
 echo "  2. Settings → Branches → protect main, require the CI check"
 echo
-echo "On npmjs.com (no NPM_TOKEN needed — publish.yml uses trusted publishing):"
+echo "On npmjs.com (no NPM_TOKEN needed - publish.yml uses trusted publishing):"
 echo "  3. @arclat-ai/mcpie → Settings → Trusted Publisher →"
 echo "     repository $REPO, workflow 'publish.yml'"

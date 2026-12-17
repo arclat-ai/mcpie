@@ -77,7 +77,7 @@ jobs:
       - name: The vulnerable fixture must still be caught
         run: |
           if node dist/cli.js scan ./fixtures/vulnerable-server --no-fetch; then
-            echo "::error::the vulnerable fixture scanned clean — a rule regressed"
+            echo "::error::the vulnerable fixture scanned clean - a rule regressed"
             exit 1
           fi
 

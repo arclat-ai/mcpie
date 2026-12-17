@@ -13,7 +13,7 @@ export function renderMarkdown(report: ScanReport): string {
   const lines: string[] = []
   const s = report.summary
 
-  lines.push(`## mcpie — MCP security scan`)
+  lines.push(`## mcpie - MCP security scan`)
   lines.push('')
   lines.push(
     `**${s.findings}** finding${s.findings === 1 ? '' : 's'} across **${s.servers}** server${s.servers === 1 ? '' : 's'} · worst grade **${s.worstGrade}**`,
@@ -34,9 +34,9 @@ export function renderMarkdown(report: ScanReport): string {
       lines.push(`#### ${server.name}`)
       for (const finding of server.findings) {
         const loc = finding.location?.relFile
-          ? ` — \`${finding.location.relFile}${finding.location.line ? `:${finding.location.line}` : ''}\``
+          ? ` - \`${finding.location.relFile}${finding.location.line ? `:${finding.location.line}` : ''}\``
           : finding.location?.symbol
-            ? ` — \`${finding.location.symbol}\``
+            ? ` - \`${finding.location.symbol}\``
             : ''
         lines.push(
           `- **${finding.severity.toUpperCase()}** \`${finding.ruleId}\` ${finding.message}${loc} _(${finding.confidence} confidence)_`,
@@ -46,7 +46,7 @@ export function renderMarkdown(report: ScanReport): string {
   }
 
   lines.push('')
-  lines.push('_A clean scan means no known patterns were detected — not that a server is safe._')
+  lines.push('_A clean scan means no known patterns were detected - not that a server is safe._')
   lines.push('')
   return lines.join('\n')
 }

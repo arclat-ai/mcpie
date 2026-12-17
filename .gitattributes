@@ -7,7 +7,7 @@
 *.yml text eol=lf
 *.json text eol=lf
 
-# Generated from src/rules by `npm run docs:rules` — collapse them in diffs so
+# Generated from src/rules by `npm run docs:rules` - collapse them in diffs so
 # a rule change shows the detector, not nine files of regenerated prose.
 rules/*.md linguist-generated=true
 

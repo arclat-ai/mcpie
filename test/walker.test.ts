@@ -39,7 +39,7 @@ test('the walker reads source and skips vendored trees', async () => {
 test('a virtualenv is skipped whatever it is named', async () => {
   const root = await scratch()
   await write(root, 'server.py', 'print("hi")')
-  // Not on the name list — only the marker file identifies this one.
+  // Not on the name list - only the marker file identifies this one.
   await write(root, 'my-env/pyvenv.cfg', 'home = /usr/bin')
   await write(root, 'my-env/Lib/site-packages/pywin32_testall.py', 'import subprocess')
 

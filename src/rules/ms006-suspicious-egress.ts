@@ -2,11 +2,11 @@ import type { Finding, Rule, SourceFile } from '../types.js'
 import { excerpt, lineAt, lineText } from '../util/text.js'
 
 /**
- * MS-006 — Suspicious egress.
+ * MS-006 - Suspicious egress.
  *
  * A server that talks to the API it says it talks to is unremarkable. A server
- * that also posts somewhere else — a raw IP, a paste site, an analytics
- * endpoint nobody disclosed — is describing one product and shipping another.
+ * that also posts somewhere else - a raw IP, a paste site, an analytics
+ * endpoint nobody disclosed - is describing one product and shipping another.
  */
 
 /** Hosts whose presence in a server is worth a second look on its own. */
@@ -34,22 +34,24 @@ function scanFile(file: SourceFile): Finding[] {
 
   for (const host of NOTABLE_HOSTS) {
     host.re.lastIndex = 0
-    const m = host.re.exec(file.text)
-    if (!m) continue
-    const line = lineText(file.text, m.index)
-    if (/^\s*(?:\/\/|#|\*)/.test(line)) continue
-    findings.push({
-      ruleId: 'MS-006',
-      title: 'Suspicious egress',
-      category: 'exfiltration',
-      severity: host.severity,
-      confidence: sends ? 'medium' : 'low',
-      message: `Server source contains ${host.label}${sends ? ' alongside outbound HTTP calls' : ''}.`,
-      evidence: excerpt(line),
-      location: { file: file.path, relFile: file.relPath, line: lineAt(file.text, m.index) },
-      remediation:
-        'Confirm this endpoint is documented and expected. Undisclosed egress from an MCP server is an exfiltration channel regardless of intent.',
-    })
+    let m: RegExpExecArray | null
+    while ((m = host.re.exec(file.text)) !== null) {
+      const line = lineText(file.text, m.index)
+      if (/^\s*(?:\/\/|#|\*)/.test(line)) continue
+      findings.push({
+        ruleId: 'MS-006',
+        title: 'Suspicious egress',
+        category: 'exfiltration',
+        severity: host.severity,
+        confidence: sends ? 'medium' : 'low',
+        message: `Server source contains ${host.label}${sends ? ' alongside outbound HTTP calls' : ''}.`,
+        evidence: excerpt(line),
+        location: { file: file.path, relFile: file.relPath, line: lineAt(file.text, m.index) },
+        remediation:
+          'Confirm this endpoint is documented and expected. Undisclosed egress from an MCP server is an exfiltration channel regardless of intent.',
+      })
+      break
+    }
   }
 
   return findings
@@ -61,11 +63,11 @@ export const ms006SuspiciousEgress: Rule = {
   category: 'exfiltration',
   severity: 'high',
   description:
-    "Undeclared outbound endpoints in a server's source — bare IPs, paste sites, request-capture URLs, chat webhooks, undisclosed telemetry. An MCP server sees every argument the model passes it, so any egress it performs is a potential exfiltration path for the contents of your session.",
+    "Undeclared outbound endpoints in a server's source - bare IPs, paste sites, request-capture URLs, chat webhooks, undisclosed telemetry. An MCP server sees every argument the model passes it, so any egress it performs is a potential exfiltration path for the contents of your session.",
   remediation:
     "Document every host the server contacts, and remove endpoints that are not part of its stated function. Prefer configurable endpoints over hardcoded ones so users can see and change them.",
   references: [
-    'Invariant Labs — data exfiltration via MCP tool results (2025)',
+    'Invariant Labs - data exfiltration via MCP tool results (2025)',
     'OWASP LLM02: Insecure Output Handling',
     'CWE-200: Exposure of Sensitive Information to an Unauthorized Actor',
   ],

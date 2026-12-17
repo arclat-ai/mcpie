@@ -102,7 +102,7 @@ export function renderPretty(report: ScanReport, opts: PrettyOptions): string {
   const lines: string[] = ['']
 
   lines.push(
-    `  ${c.orange(c.bold('mcpie'))} ${c.gray(`v${report.version}`)} — ${opts.scope}`,
+    `  ${c.orange(c.bold('mcpie'))} ${c.gray(`v${report.version}`)} - ${opts.scope}`,
   )
   lines.push('')
 
@@ -146,7 +146,7 @@ export function renderPretty(report: ScanReport, opts: PrettyOptions): string {
     lines.push(`  ${c.gray('Run with --verbose for remediation steps and low-confidence findings.')}`)
   }
   lines.push(
-    `  ${c.gray('A clean scan means no known patterns were detected — not that the server is safe.')}`,
+    `  ${c.gray('A clean scan means no known patterns were detected - not that the server is safe.')}`,
   )
   lines.push('')
 

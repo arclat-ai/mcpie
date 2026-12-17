@@ -14,7 +14,7 @@
 
 </div>
 
-MCP servers are being installed the way npm packages were in 2016 — quickly, by
+MCP servers are being installed the way npm packages were in 2016 - quickly, by
 name, with full trust. `mcpie` scans the MCP servers you use (and the ones you
 build) for tool poisoning, over-broad permissions, credential exposure, rug
 pulls, and other documented attack classes.
@@ -22,7 +22,7 @@ pulls, and other documented attack classes.
 ```
 $ npx @arclat-ai/mcpie scan
 
-  mcpie v0.1.0 — scanning 4 MCP servers from claude_desktop_config.json
+  mcpie v0.1.0 - scanning 4 MCP servers from claude_desktop_config.json
 
   ✔ filesystem-server        A   no findings
   ✖ web-clipper              F   3 findings
@@ -39,7 +39,7 @@ $ npx @arclat-ai/mcpie scan
              in a value returned to the model.
              → src/handlers/query.ts:88
   ✔ notes-mcp                B   no findings
-             · 1 low-confidence finding hidden — re-run with --verbose to see it
+             · 1 low-confidence finding hidden - re-run with --verbose to see it
 
   4 findings (1 critical, 2 high, 1 medium) · 4 servers · worst grade F
 ```
@@ -75,21 +75,21 @@ Zero config. `mcpie` auto-discovers servers from `claude_desktop_config.json`,
 `.mcp.json`, `~/.claude.json`, Cursor, VS Code, Windsurf, and Zed. Run
 `npx @arclat-ai/mcpie list` to see exactly what it found and where.
 
-Zero dependencies, too — `npx @arclat-ai/mcpie` installs one package and nothing else. A
+Zero dependencies, too - `npx @arclat-ai/mcpie` installs one package and nothing else. A
 security tool that drags in a dependency tree is arguing against itself.
 
 ## What it checks
 
 | ID | Check | Category |
 |----|-------|----------|
-| [MS-001](./rules/MS-001.md) | Tool poisoning — instructions embedded in tool/parameter descriptions, invisible Unicode | Prompt injection |
-| [MS-002](./rules/MS-002.md) | Cross-server shadowing — descriptions that reference or steer other servers' tools | Prompt injection |
-| [MS-003](./rules/MS-003.md) | Over-broad filesystem scope — roots at `/` or `~`, traversal patterns in schemas | Permissions |
-| [MS-004](./rules/MS-004.md) | Unscoped command execution — `exec`/`spawn` fed by tool parameters without an allowlist | Code |
-| [MS-005](./rules/MS-005.md) | Credential exposure — secrets read from env and passed into results or outbound requests | Secrets |
-| [MS-006](./rules/MS-006.md) | Suspicious egress — undeclared hardcoded endpoints, undisclosed telemetry | Exfiltration |
-| [MS-007](./rules/MS-007.md) | Rug pull — tool definitions changed since lockfile; mutable install refs | Supply chain |
-| [MS-008](./rules/MS-008.md) | Typosquatting — names within edit distance of popular servers, false official claims | Supply chain |
+| [MS-001](./rules/MS-001.md) | Tool poisoning - instructions embedded in tool/parameter descriptions, invisible Unicode | Prompt injection |
+| [MS-002](./rules/MS-002.md) | Cross-server shadowing - descriptions that reference or steer other servers' tools | Prompt injection |
+| [MS-003](./rules/MS-003.md) | Over-broad filesystem scope - roots at `/` or `~`, traversal patterns in schemas | Permissions |
+| [MS-004](./rules/MS-004.md) | Unscoped command execution - `exec`/`spawn` fed by tool parameters without an allowlist | Code |
+| [MS-005](./rules/MS-005.md) | Credential exposure - secrets read from env and passed into results or outbound requests | Secrets |
+| [MS-006](./rules/MS-006.md) | Suspicious egress - undeclared hardcoded endpoints, undisclosed telemetry | Exfiltration |
+| [MS-007](./rules/MS-007.md) | Rug pull - tool definitions changed since lockfile; mutable install refs | Supply chain |
+| [MS-008](./rules/MS-008.md) | Typosquatting - names within edit distance of popular servers, false official claims | Supply chain |
 
 Every finding carries a **severity** (critical/high/medium/low) and an honest
 **confidence** label (high/medium/low). Static analysis has false positives; we
@@ -97,19 +97,19 @@ label ours instead of hiding them. Low-confidence findings are hidden by default
 and shown with `--verbose`.
 
 Full rule docs, detection logic, and the scoring formula live in
-[`/rules`](./rules) — scores you can't audit are scores you can't trust.
+[`/rules`](./rules) - scores you can't audit are scores you can't trust.
 
 ## How it reads a server
 
 `mcpie` never runs the server it is scanning. It reads:
 
-1. **Your client configs** — the launch command, arguments, environment, and
+1. **Your client configs** - the launch command, arguments, environment, and
    declared roots. Several findings live entirely at this layer: a filesystem
    server rooted at `~` is a configuration mistake, not a server bug.
 2. **The server's source**, when it is on disk or resolvable as a package.
    Tool names and descriptions are extracted statically from TypeScript,
    JavaScript, and Python. Packages that aren't installed locally are fetched
-   with `--ignore-scripts` — running install scripts to check whether a package
+   with `--ignore-scripts` - running install scripts to check whether a package
    is safe would be the single worst bug this tool could have.
 
 Static extraction misses tools built dynamically and occasionally over-reads.
@@ -136,7 +136,7 @@ discounted by `1/n` so one noisy rule cannot sink a server on its own.
 | low | 2 | | | |
 
 Grades: **A** ≥ 90, **B** ≥ 75, **C** ≥ 60, **D** ≥ 40, **F** below 40. A
-high-confidence critical finding is an **F** regardless of the arithmetic —
+high-confidence critical finding is an **F** regardless of the arithmetic -
 averaging away a command-injection finding would be dishonest.
 
 Hiding a finding from the terminal never improves the grade: the score is always
@@ -151,7 +151,7 @@ re-prompts you when a tool description changes, so a server can ship a clean
 definition on day one and a poisoned one on day thirty.
 
 ```bash
-npx @arclat-ai/mcpie lock                   # writes mcpie-lock.json — commit this
+npx @arclat-ai/mcpie lock                   # writes mcpie-lock.json - commit this
 npx @arclat-ai/mcpie scan --check-lock      # fails when a tool definition drifts
 ```
 
@@ -231,7 +231,7 @@ server into their config.
 ## What mcpie is not
 
 - **Not a runtime proxy or gateway.** It's a static/pre-install scanner. If you
-  need runtime policy enforcement, use a gateway — they solve a different problem.
+  need runtime policy enforcement, use a gateway - they solve a different problem.
 - **Not a guarantee.** A clean scan means "no known patterns detected," not
   "safe." Anyone selling you certainty in this space is selling.
 - **Not a courtroom.** Findings describe patterns that enable attacks, never
@@ -241,7 +241,7 @@ server into their config.
 
 Findings in maintained servers are disclosed privately to maintainers with a
 14-day window before publication. Found something in `mcpie` itself? See
-[SECURITY.md](./SECURITY.md) — same rules apply to us.
+[SECURITY.md](./SECURITY.md) - same rules apply to us.
 
 ## Roadmap
 
@@ -250,8 +250,8 @@ Findings in maintained servers are disclosed privately to maintainers with a
 - [x] Rules MS-001 → MS-008
 - [x] JSON + SARIF + Markdown output
 - [x] Lockfile and rug-pull detection
-- [x] GitHub Action — fail CI when a config drops below a score threshold
-- [ ] Public registry — a scored page for every popular MCP server, rescanned weekly
+- [x] GitHub Action - fail CI when a config drops below a score threshold
+- [ ] Public registry - a scored page for every popular MCP server, rescanned weekly
 - [ ] "Scanned with mcpie" badge for server authors
 - [ ] Rules for unauthenticated SSE/HTTP transports and OAuth scope creep
 
@@ -260,9 +260,9 @@ Findings in maintained servers are disclosed privately to maintainers with a
 The highest-value contribution is a **new rule**: rules are a metadata block and
 a detector function in [`/src/rules`](./src/rules), each citing the attack it
 detects, with generated docs in [`/rules`](./rules). A rule PR with a fixture
-proving it fires — and one proving it stays quiet — is the fastest path to a
+proving it fires - and one proving it stays quiet - is the fastest path to a
 merge. Fixture servers (deliberately vulnerable, for testing) live in
-[`/fixtures`](./fixtures) — breaking them counts as fixing them.
+[`/fixtures`](./fixtures) - breaking them counts as fixing them.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
